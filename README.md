@@ -1,4 +1,4 @@
-# QLPhongTro
+# Quản lý Phòng Trọ
 
 Ứng dụng quản lý phòng trọ cho phép:
 
