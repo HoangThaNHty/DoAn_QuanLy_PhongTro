@@ -1,0 +1,28 @@
+﻿@model QLPhongTro.Models.Entities.Room
+@{
+    ViewData["Title"] = "Chỉnh sửa phòng";
+}
+
+<div class="container mt-4">
+    <h2>Cập nhật thông tin phòng</h2>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="RoomID" />
+        <div class="mb-3">
+            <label>Tiêu đề</label>
+            <input asp-for="Title" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>Giá phòng</label>
+            <input asp-for="BasePrice" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>Trạng thái</label>
+            <select asp-for="Status" class="form-select">
+                <option value="Available">Trống</option>
+                <option value="Rented">Đã thuê</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-warning">Lưu thay đổi</button>
+        <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Hủy</a>
+    </form>
+</div>

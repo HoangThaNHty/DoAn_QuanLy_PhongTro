@@ -1,0 +1,83 @@
+﻿@model QLPhongTro.Models.ViewModels.Rooms.CreateRoomViewModel
+
+<h2 class="mb-3">Đăng phòng mới</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+
+    <div class="mb-3">
+        <label>Tiêu đề</label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Địa chỉ</label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Quận/Huyện</label>
+        <input asp-for="District" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Diện tích (m²)</label>
+        <input asp-for="Area" type="number" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Giá cho thuê (VNĐ)</label>
+        <input asp-for="BasePrice" type="number" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Mô tả</label>
+        <textarea asp-for="Description" class="form-control"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Hình ảnh</label>
+        <input asp-for="Images" type="file" multiple class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-success w-100">Đăng phòng</button>
+
+    <div class="mb-3">
+        <label class="form-label">Chọn vị trí trên bản đồ</label>
+        <div id="map" style="height: 400px; width: 100%; border: 1px solid #ccc;"></div>
+        <input type="hidden" asp-for="Latitude" id="Latitude" />
+        <input type="hidden" asp-for="Longitude" id="Longitude" />
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Tọa độ mặc định (ví dụ trung tâm TP.HCM)
+            var defaultLat = 10.776530;
+            var defaultLng = 106.700981;
+
+            // Khởi tạo map
+            var map = L.map('map').setView([defaultLat, defaultLng], 13);
+
+            // Load tile layer từ OpenStreetMap
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var marker;
+
+            // Khi click vào map, đặt marker và lưu tọa độ vào input
+            map.on('click', function(e) {
+                if (marker) map.removeLayer(marker);
+                marker = L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+
+                document.getElementById('Latitude').value = e.latlng.lat;
+                document.getElementById('Longitude').value = e.latlng.lng;
+            });
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

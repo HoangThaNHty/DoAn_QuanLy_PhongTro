@@ -1,0 +1,53 @@
+﻿@model List<QLPhongTro.Models.Entities.Room>
+
+@{
+    ViewData["Title"] = "Phòng của tôi";
+}
+
+<h2 class="mb-3">Danh sách phòng của bạn</h2>
+
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Bạn chưa đăng phòng nào.
+    </div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Tiêu đề</th>
+                <th>Địa chỉ</th>
+                <th>Diện tích</th>
+                <th>Giá</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Title</td>
+                    <td>@r.Address</td>
+                    <td>@r.Area m²</td>
+                    <td>@r.BasePrice.ToString("N0") đ</td>
+                    <td>@r.Status</td>
+
+                    <td>
+                        <a class="btn btn-sm btn-warning"
+                           asp-action="EditRoom"
+                           asp-route-id="@r.RoomID">Sửa</a>
+
+                        <a class="btn btn-sm btn-danger"
+                           asp-action="Delete"
+                           asp-route-id="@r.RoomID">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

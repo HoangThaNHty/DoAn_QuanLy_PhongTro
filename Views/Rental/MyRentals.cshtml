@@ -1,0 +1,25 @@
+﻿@model List<QLPhongTro.Models.Entities.RentalContract>
+
+<h2>Danh sách phòng tôi đang thuê</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Phòng</th>
+            <th>Ngày bắt đầu</th>
+            <th>Giá</th>
+            <th>Trạng thái</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Room?.Title</td>
+                <td>@item.StartDate.ToString("dd/MM/yyyy")</td>
+                <td>@item.AgreedPrice</td>
+                <td>@item.Status</td>
+            </tr>
+        }
+    </tbody>
+</table>

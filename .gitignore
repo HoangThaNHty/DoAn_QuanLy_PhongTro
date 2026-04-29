@@ -1,0 +1,44 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Visual Studio files
+.vs/
+*.vspscc
+*.vssscc
+.builds
+
+# Visual Studio code coverage
+*.coverage
+*.coveragexml
+
+# NuGet
+*.nupkg
+project.lock.json
+project.fragment.lock.json
+**/bin/**/project.lock.json
+
+# ASP.NET Core
+appsettings.Development.json
+appsettings.*.json
+!appsettings.json
+
+# SQL Server
+*.mdf
+*.ldf
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+
+# Logs
+*.log

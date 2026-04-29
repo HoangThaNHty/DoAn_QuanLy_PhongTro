@@ -1,0 +1,35 @@
+﻿@model QLPhongTro.Models.ViewModels.RoomSearchViewModel
+@{
+    ViewData["Title"] = "Tìm kiếm nâng cao";
+}
+
+<div class="container mt-4">
+    <div class="card p-4 mb-4">
+        <h4>Bộ lọc tìm kiếm</h4>
+        <form asp-action="Search" method="get">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label>Từ khóa</label>
+                    <input asp-for="Keyword" class="form-control" placeholder="Tìm theo tên đường..." />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Quận/Huyện</label>
+                    <select asp-for="District" class="form-select">
+                        <option value="">-- Tất cả --</option>
+                        <option value="Hai Bà Trưng">Hai Bà Trưng</option>
+                        <option value="Đống Đa">Đống Đa</option>
+                        <option value="Cầu Giấy">Cầu Giấy</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label>Giá tối đa (triệu)</label>
+                    <input asp-for="MaxPrice" type="number" class="form-control" />
+                </div>
+                <div class="col-md-3 mb-3 align-self-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="fa fa-search"></i> Tìm ngay</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>

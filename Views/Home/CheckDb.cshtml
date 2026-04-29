@@ -1,0 +1,164 @@
+﻿@using System.Collections.Generic
+@using QLPhongTro.Models 
+@using QLPhongTro.Data
+@using QLPhongTro.Models.Entities
+@{
+    ViewData["Title"] = "Kiểm tra Database";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4">
+        <i class="fas fa-database text-primary"></i> Kiểm tra Database Connection
+    </h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-times-circle"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fas fa-server"></i> Thông tin Database</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="alert @(ViewBag.Message?.ToString()?.Contains("❌") == true ? "alert-danger" : "alert-success")">
+                        <h5 class="alert-heading">
+                            @if (ViewBag.Message?.ToString()?.Contains("❌") == true)
+                            {
+                                <i class="fas fa-times-circle"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-check-circle"></i>
+                            }
+                            @ViewBag.Message
+                        </h5>
+
+                        @if (ViewBag.ConnectionString != null)
+                        {
+                            <hr>
+                            <p class="mb-1"><strong>Connection String:</strong></p>
+                            <code class="small">@ViewBag.ConnectionString</code>
+                        }
+
+                        @if (ViewBag.ErrorDetails != null)
+                        {
+                            <hr>
+                            <p class="mb-1"><strong>Chi tiết lỗi:</strong></p>
+                            <pre class="bg-dark text-light p-2 small">@ViewBag.ErrorDetails</pre>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body text-center">
+                            <h2 class="display-4">@(ViewBag.RoomCount ?? 0)</h2>
+                            <p class="text-muted">Tổng số phòng</p>
+
+                            <hr>
+
+                            <div class="row">
+                                <div class="col-6">
+                                    <h4 class="text-success">@(ViewBag.AvailableRooms ?? 0)</h4>
+                                    <small class="text-muted">Còn trống</small>
+                                </div>
+                                <div class="col-6">
+                                    <h4 class="text-primary">@(ViewBag.UserCount ?? 0)</h4>
+                                    <small class="text-muted">Người dùng</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (ViewBag.Rooms != null && ((List<Room>)ViewBag.Rooms).Any())
+            {
+                <h4><i class="fas fa-home"></i> Danh sách phòng trong Database (@(((List<Room>)ViewBag.Rooms).Count) phòng)</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Tiêu đề</th>
+                                <th>Địa chỉ</th>
+                                <th>Giá (VNĐ)</th>
+                                <th>Trạng thái</th>
+                                <th>Chủ nhà</th>
+                                <th>Ngày tạo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var room in (List<Room>)ViewBag.Rooms)
+                            {
+                                <tr class="@(room.Status == "Available" ? "table-success" : "table-secondary")">
+                                    <td>@room.RoomID</td>
+                                    <td>@room.Title</td>
+                                    <td>@room.Address</td>
+                                    <td class="text-end">@room.BasePrice.ToString("#,##0")</td>
+                                    <td>
+                                        <span class="badge bg-@(room.Status == "Available" ? "success" : "secondary")">
+                                            @room.Status
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (room.Owner != null)
+                                        {
+                                            <span class="badge bg-info">@room.Owner.FullName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">Không có</span>
+                                        }
+                                    </td>
+                                    <td>@room.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else if (ViewBag.Rooms != null)
+            {
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Database có kết nối nhưng KHÔNG có dữ liệu phòng!
+                </div>
+            }
+        </div>
+
+        <div class="card-footer">
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Quay lại trang chủ
+                </a>
+
+                <div>
+                    <form asp-action="CreateSampleData" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success me-2">
+                            <i class="fas fa-plus-circle"></i> Tạo dữ liệu mẫu
+                        </button>
+                    </form>
+
+                    <a href="/" class="btn btn-primary">
+                        <i class="fas fa-redo"></i> Tải lại trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

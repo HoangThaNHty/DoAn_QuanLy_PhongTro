@@ -1,0 +1,56 @@
+﻿    @{
+        ViewData["Title"] = "Xem bản đồ - Đường đi";
+        var origin = ViewData["Origin"] as string;
+        var destination = ViewData["Destination"] as string;
+    }
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+    <div class="container-fluid" style="height: 80vh;">
+        <div id="map" style="height: 100%;"></div>
+    </div>
+
+    <script>
+        const map = L.map('map').setView([21.0278, 105.8342], 13); // Tọa độ mặc định Hà Nội
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const origin = "@origin";
+        const destination = "@destination";
+
+        if (origin && destination) {
+            // Chuyển địa chỉ sang tọa độ (geocoding) bằng Nominatim
+            async function getCoords(address) {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+                const data = await response.json();
+                if (data && data[0]) {
+                    return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+                }
+                return null;
+            }
+
+            (async () => {
+                const originCoords = await getCoords(origin);
+                const destinationCoords = await getCoords(destination);
+
+                if (originCoords && destinationCoords) {
+                    L.Routing.control({
+                        waypoints: [
+                            L.latLng(originCoords[0], originCoords[1]),
+                            L.latLng(destinationCoords[0], destinationCoords[1])
+                        ],
+                        routeWhileDragging: false,
+                        show: true
+                    }).addTo(map);
+                } else {
+                    alert("Không thể tìm thấy tọa độ của địa chỉ.");
+                }
+            })();
+        } else {
+            alert("Chưa chọn điểm đi hoặc điểm đến.");
+        }
+    </script>

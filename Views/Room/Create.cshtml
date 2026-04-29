@@ -1,0 +1,47 @@
+﻿@model QLPhongTro.Models.ViewModels.Rooms.CreateRoomViewModel
+@{
+    ViewData["Title"] = "Đăng tin mới";
+}
+
+<div class="container mt-4">
+    <h2>Đăng tin phòng trọ mới</h2>
+    <form asp-action="Create" enctype="multipart/form-data" method="post">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="mb-3">
+                    <label>Tiêu đề bài đăng</label>
+                    <input asp-for="Title" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Địa chỉ cụ thể</label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>Quận/Huyện</label>
+                        <input asp-for="District" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Diện tích (m2)</label>
+                        <input asp-for="Area" type="number" class="form-control" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label>Mô tả chi tiết</label>
+                    <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <label>Giá thuê (VNĐ)</label>
+                    <input asp-for="BasePrice" type="number" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label>Hình ảnh</label>
+                    <input asp-for="Images" type="file" multiple class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-success w-100 mt-3">Đăng tin</button>
+            </div>
+        </div>
+    </form>
+</div>

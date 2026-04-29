@@ -1,0 +1,14 @@
+﻿@model QLPhongTro.Models.Entities.Room
+
+<h2>Xác nhận xóa phòng</h2>
+
+<div class="alert alert-danger">
+    Bạn có chắc muốn xóa phòng: <strong>@Model.Title</strong> ?
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="RoomID" />
+
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

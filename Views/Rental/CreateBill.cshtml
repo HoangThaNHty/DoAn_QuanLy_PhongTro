@@ -1,0 +1,65 @@
+﻿@model QLPhongTro.Models.ViewModels.BillViewModel
+@{
+    ViewData["Title"] = "Tạo hoá đơn";
+}
+
+<div class="container mt-4">
+    <div class="card shadow border-0" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="fa fa-file-invoice-dollar me-2"></i> Tạo Hoá Đơn Thanh Toán</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-controller="Rental" asp-action="ConfirmBill" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="ContractId" />
+                <input type="hidden" asp-for="Price" /> <input type="hidden" asp-for="RoomId" />
+                <input type="hidden" asp-for="UserId" />
+
+                <h5 class="text-secondary border-bottom pb-2 mb-3">Thông tin phòng</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Tên phòng</label>
+                        <input class="form-control bg-light" asp-for="RoomName" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Địa chỉ</label>
+                        <input class="form-control bg-light" asp-for="Address" readonly />
+                    </div>
+                </div>
+
+                <h5 class="text-secondary border-bottom pb-2 mb-3 mt-4">Thông tin người thuê</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Họ tên</label>
+                        <input class="form-control bg-light" asp-for="CustomerName" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Số điện thoại</label>
+                        <input class="form-control bg-light" asp-for="CustomerPhone" readonly />
+                    </div>
+                </div>
+
+                <h5 class="text-success border-bottom pb-2 mb-3 mt-4">Chi tiết thanh toán</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Số tiền phải thu (VNĐ)</label>
+                        <input class="form-control fw-bold text-danger fs-5" value="@Model.Price.ToString("#,##0")"
+                            readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="fw-bold text-muted small">Nội dung / Ghi chú</label>
+                        <textarea asp-for="Note" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="ManageTenants" class="btn btn-secondary">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">
+                        <i class="fa fa-paper-plane me-2"></i> Xác nhận tạo Bill
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

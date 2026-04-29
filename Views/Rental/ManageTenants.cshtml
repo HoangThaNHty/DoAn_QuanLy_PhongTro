@@ -1,0 +1,108 @@
+﻿@model IEnumerable<QLPhongTro.Models.Entities.RentalContract>
+@{
+    ViewData["Title"] = "Quản lý người thuê";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary"><i class="fa fa-users-cog"></i> Quản lý khách thuê</h3>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary">
+                    <tr>
+                        <th class="ps-3">Phòng</th>
+                        <th>Người thuê</th>
+                        <th>Liên hệ</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">Chưa có người thuê nào.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-3 fw-bold">@item.Room.Title</td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle bg-primary text-white me-2 d-flex justify-content-center align-items-center"
+                                            style="width:35px; height:35px; border-radius:50%">
+                                            @(item.Tenant.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                                        </div>
+                                        <div>
+                                            <div>@(item.Tenant.FullName ?? "Chưa cập nhật")</div>
+                                            <small class="text-muted" style="font-size: 0.8rem">@(item.Tenant.Email ?? "Không có email")</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa fa-phone-alt text-success"></i> @(item.Tenant.PhoneNumber ?? "N/A")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (item.Status == 0)
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="fa fa-clock"></i> Chờ duyệt</span>
+                                    }
+                                    else if (item.Status == 1)
+                                    {
+                                        <span class="badge bg-success"><i class="fa fa-check-circle"></i> Đang thuê</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Đã trả phòng</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Status == 0)
+                                    {
+                                        <form asp-action="Approve" method="post" style="display:inline;">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="contractId" value="@item.ContractID" />
+                                            <button class="btn btn-sm btn-primary shadow-sm">
+                                                <i class="fa fa-check"></i> Duyệt
+                                            </button>
+                                        </form>
+                                    }
+                                    else if (item.Status == 1)
+                                    {
+                                        <a asp-action="CreateBill" asp-route-contractId="@item.ContractID"
+                                            class="btn btn-sm btn-outline-success">
+                                            <i class="fa fa-file-invoice-dollar"></i> Xuất Bill
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

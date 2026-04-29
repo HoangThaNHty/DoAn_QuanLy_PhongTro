@@ -1,0 +1,310 @@
+﻿@model List<QLPhongTro.Models.Entities.Room>
+
+@{
+    ViewData["Title"] = "Trang chủ - Tìm phòng trọ nhanh chóng";
+}
+
+<div class="hero-section text-center text-white d-flex align-items-center justify-content-center mb-5" 
+     style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80'); 
+            background-size: cover; background-position: center; min-height: 400px; border-radius: 0 0 20px 20px;">
+    
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Tìm Phòng Trọ Ưng Ý Ngay Hôm Nay</h1>
+        <p class="lead mb-4">Hàng trăm phòng trọ, căn hộ dịch vụ giá tốt đang chờ bạn.</p>
+
+        <div class="card p-4 shadow-lg border-0 rounded-3" style="max-width: 800px; margin: 0 auto; background: rgba(255, 255, 255, 0.95);">
+            <form method="get" asp-action="Index" class="row g-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted"></i></span>
+                        <input type="text" name="keyword" class="form-control border-start-0" placeholder="Tìm theo tên đường..." value="@ViewBag.Keyword">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="district" class="form-select">
+                        <option value="">-- Tất cả khu vực --</option>
+                        @if (ViewBag.Districts != null)
+                        {
+                            foreach (var d in ViewBag.Districts as List<string>)
+                            {
+                                if (ViewBag.District == d)
+                                {
+                                    <option value="@d" selected>@d</option>
+                                }
+                                else
+                                {
+                                    <option value="@d">@d</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" name="maxPrice" class="form-control" placeholder="Giá tối đa (VNĐ)" value="@ViewBag.MaxPrice">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Tìm Kiếm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 90px;">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fa fa-map-marked-alt me-2"></i> Tìm đường đi</h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">Nhập vị trí của bạn để tìm đường đến phòng trọ.</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Điểm xuất phát</label>
+                        <div class="input-group">
+                            <input type="text" id="originInput" class="form-control form-control-sm" placeholder="VD: Chợ Bến Thành...">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="getCurrentLocation()">
+                                <i class="fa fa-location-arrow"></i>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Điểm đến</label>
+                        <input type="text" id="destinationInput" class="form-control form-control-sm bg-light" readonly placeholder="Chọn phòng bên phải ->">
+                        <input type="hidden" id="destLat">
+                        <input type="hidden" id="destLng">
+                    </div>
+
+                    <button class="btn btn-success btn-sm w-100 mb-3" onclick="calculateRoute()">
+                        <i class="fa fa-directions me-1"></i> Xem lộ trình
+                    </button>
+                    
+                    <div id="routeInfo" class="small"></div>
+                    
+                    <div id="map" class="rounded border mt-2" style="height: 250px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold text-dark border-start border-4 border-primary ps-3">
+                    Danh sách phòng mới nhất
+                </h4>
+                <span class="text-muted">Tìm thấy @Model.Count kết quả</span>
+            </div>
+
+            @if (Model.Count == 0)
+            {
+                <div class="alert alert-warning text-center py-5">
+                    <i class="fa fa-search fa-3x mb-3"></i>
+                    <h5>Không tìm thấy phòng nào!</h5>
+                    <p>Thử thay đổi từ khóa hoặc khu vực tìm kiếm.</p>
+                    <a href="/" class="btn btn-outline-dark">Xóa bộ lọc</a>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm border-0 room-card">
+                                <div class="position-relative overflow-hidden">
+                                    <a asp-action="RoomDetail" asp-route-id="@item.RoomID">
+                                        @if (item.RoomImages != null && item.RoomImages.Any())
+                                        {
+                                            // [FIX LAYOUT] Class room-img sẽ định hình chiều cao cố định
+                                            <img src="@item.RoomImages.First().ImageUrl" class="card-img-top room-img" alt="@item.Title">
+                                        }
+                                        else
+                                        {
+                                            <img src="https://via.placeholder.com/400x250?text=No+Image" class="card-img-top room-img" alt="No Image">
+                                        }
+                                    </a>
+                                    
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        @if (item.Status == "Available")
+                                        {
+                                            <span class="badge bg-success shadow-sm"><i class="fa fa-check-circle"></i> Còn trống</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary shadow-sm">Đã thuê</span>
+                                        }
+                                    </div>
+                                    
+                                    <div class="position-absolute bottom-0 start-0 m-2">
+                                        <span class="badge bg-danger shadow-sm fs-6">@item.BasePrice.ToString("#,##0") đ</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title text-truncate mb-1">
+                                        <a asp-action="RoomDetail" asp-route-id="@item.RoomID" class="text-decoration-none text-dark fw-bold">
+                                            @item.Title
+                                        </a>
+                                    </h5>
+                                    <p class="card-text text-muted small mb-2">
+                                        <i class="fa fa-map-marker-alt text-danger me-1"></i> @item.DistrictName
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between text-muted small mt-auto pt-3 border-top">
+                                        <span><i class="fa fa-ruler-combined me-1"></i> @(item.Area?.ToString("0.##") ?? "?") m²</span>
+                                        <span><i class="fa fa-clock me-1"></i> @item.CreatedAt.ToString("dd/MM")</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer bg-white border-top-0 pb-3">
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-primary btn-sm" 
+                                                onclick="selectRoomForRoute('@item.Address, @item.DistrictName', @item.Latitude, @item.Longitude)">
+                                            <i class="fa fa-directions"></i> Chỉ đường đến đây
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .room-img { 
+            height: 200px; 
+            width: 100%;
+            object-fit: cover; 
+            transition: transform 0.3s ease; 
+            background-color: #eee;
+        }
+        .room-card:hover .room-img { transform: scale(1.05); }
+        .room-card { transition: transform 0.2s; }
+        .room-card:hover { transform: translateY(-5px); }
+    </style>
+}
+
+@section Scripts {
+    <!-- Leaflet & Routing Machine -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+
+    <script>
+        // --- Khởi tạo map ---
+        var map = L.map('map').setView([21.0278, 105.8342], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        var routingControl = null;
+        var originMarker = null;
+        var destinationMarker = null;
+
+        // --- Lấy vị trí hiện tại ---
+        async function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                alert("Trình duyệt không hỗ trợ Geolocation.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(async function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+
+                const originInput = document.getElementById('originInput');
+                originInput.dataset.lat = lat;
+                originInput.dataset.lng = lng;
+                originInput.value = "Vị trí hiện tại"; // hiển thị tạm
+
+                // Marker
+                if(originMarker) map.removeLayer(originMarker);
+                originMarker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup("Bạn đang ở đây")
+                    .openPopup();
+
+                map.setView([lat, lng], 15);
+
+                // Reverse geocoding
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+                    const data = await res.json();
+                    if(data && data.display_name){
+                        originInput.value = data.display_name;
+                    }
+                } catch(e) { console.log("Reverse geocode lỗi", e); }
+
+            }, function(error) {
+                alert("Không thể lấy vị trí: " + error.message);
+            });
+        }
+
+        // --- Chọn phòng làm điểm đến ---
+        function selectRoomForRoute(address, lat, lng) {
+            const destInput = document.getElementById('destinationInput');
+            const destLatInput = document.getElementById('destLat');
+            const destLngInput = document.getElementById('destLng');
+
+            destInput.value = address;
+            destLatInput.value = lat;
+            destLngInput.value = lng;
+
+            if(destinationMarker) map.removeLayer(destinationMarker);
+            if(lat && lng){
+                destinationMarker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup("Đã chọn: " + address)
+                    .openPopup();
+                map.setView([lat, lng], 15);
+            } else {
+                alert("Phòng này chưa cập nhật tọa độ.");
+            }
+        }
+
+        // --- Tính lộ trình ---
+        function calculateRoute() {
+            const originInput = document.getElementById('originInput');
+            const originLat = parseFloat(originInput.dataset.lat);
+            const originLng = parseFloat(originInput.dataset.lng);
+
+            const destLat = parseFloat(document.getElementById('destLat').value);
+            const destLng = parseFloat(document.getElementById('destLng').value);
+
+            if(isNaN(originLat) || isNaN(originLng)){
+                alert("Vui lòng nhập điểm xuất phát hoặc nhấn Vị trí hiện tại.");
+                return;
+            }
+            if(isNaN(destLat) || isNaN(destLng)){
+                alert("Vui lòng chọn phòng để làm điểm đến.");
+                return;
+            }
+
+            // Xóa routing cũ
+            if(routingControl){
+                map.removeControl(routingControl);
+            }
+
+            routingControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(originLat, originLng),
+                    L.latLng(destLat, destLng)
+                ],
+                routeWhileDragging: false,
+                draggableWaypoints: false,
+                addWaypoints: false,
+                showAlternatives: false
+            }).addTo(map);
+
+            map.fitBounds([
+                [originLat, originLng],
+                [destLat, destLng]
+            ]);
+        }
+    </script>
+}
+script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+}

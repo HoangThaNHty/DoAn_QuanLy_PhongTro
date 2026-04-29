@@ -1,0 +1,103 @@
+﻿@model IEnumerable<QLPhongTro.Models.Entities.Invoice>
+@{
+    ViewData["Title"] = "Hóa đơn của tôi";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-4 text-primary fw-bold"><i class="fa fa-receipt me-2"></i> Hóa đơn thanh toán</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            Bạn chưa có hóa đơn nào cần thanh toán.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                            <span class="fw-bold text-dark">Tháng @item.Month/@item.Year</span>
+                            @if (item.PaymentStatus == "Paid")
+                            {
+                                <span class="badge bg-success">Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Chưa thanh toán</span>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">@item.Room.Title</h5>
+                            <p class="small text-muted mb-3"><i class="fa fa-map-marker-alt"></i> @item.Room.Address</p>
+
+                            <ul class="list-group list-group-flush mb-3">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Tiền phòng:</span>
+                                    <strong>@item.RoomCharge.ToString("#,##0") đ</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <span>Dịch vụ:</span>
+                                    <strong>@item.ServiceCharge.ToString("#,##0") đ</strong>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between bg-light">
+                                    <span class="fw-bold">Tổng cộng:</span>
+                                    <span class="fw-bold text-danger fs-5">@item.TotalAmount.ToString("#,##0") đ</span>
+                                </li>
+                            </ul>
+
+                            <p class="small text-muted"><em>Ghi chú: @item.Note</em></p>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 pb-3 text-end">
+                            @if (item.PaymentStatus != "Paid")
+                            {
+                                <button class="btn btn-success fw-bold w-100"
+                                    onclick="processPayment(@item.InvoiceID, @item.TotalAmount)">
+                                    <i class="fa fa-credit-card me-2"></i> Thanh toán ngay
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-secondary w-100" disabled>
+                                    <i class="fa fa-check me-2"></i> Hoàn tất
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        async function processPayment(invoiceId, amount) {
+            const formattedAmount = amount.toLocaleString('vi-VN');
+            if (!confirm(`Xác nhận thanh toán số tiền ${formattedAmount} đ?\n(Hệ thống giả lập)`)) return;
+
+            try {
+                const response = await fetch('/api/payment/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ invoiceId: invoiceId, amount: amount })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert("✅ " + data.message);
+                    location.reload();
+                } else {
+                    alert("❌ Lỗi: " + (data.message || "Thất bại"));
+                }
+            } catch (error) {
+                console.error(error);
+                alert("❌ Lỗi kết nối server");
+            }
+        }
+    </script>
+}

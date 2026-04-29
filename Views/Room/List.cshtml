@@ -1,0 +1,42 @@
+﻿@model IEnumerable<QLPhongTro.Models.Entities.Room>
+@{
+    ViewData["Title"] = "Quản lý phòng của tôi";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2>Danh sách phòng trọ</h2>
+        <a asp-action="Create" class="btn btn-primary"><i class="fa fa-plus"></i> Đăng tin mới</a>
+    </div>
+
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Tiêu đề</th>
+                <th>Giá thuê</th>
+                <th>Địa chỉ</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.BasePrice.ToString("#,##0")</td>
+                    <td>@item.Address</td>
+                    <td>
+                        <span class="badge @(item.Status == "Available" ? "bg-success" : "bg-secondary")">
+                            @item.Status
+                        </span>
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.RoomID" class="btn btn-sm btn-warning">Sửa</a>
+                        <a asp-action="RoomDetail" asp-controller="Home" asp-route-id="@item.RoomID" class="btn btn-sm btn-info">Xem</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,45 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Dùng chung layout hoặc tạo layout riêng cho Admin
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Tổng quan hệ thống</h1>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Người dùng</div>
+                <div class="card-body">
+                    <h5 class="card-title">@ViewBag.TotalUsers</h5>
+                    <p class="card-text">Tổng số tài khoản đăng ký.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Phòng trọ</div>
+                <div class="card-body">
+                    <h5 class="card-title">@ViewBag.TotalRooms</h5>
+                    <p class="card-text">Số lượng phòng đang quản lý.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Hóa đơn</div>
+                <div class="card-body">
+                    <h5 class="card-title">@ViewBag.TotalInvoices</h5>
+                    <p class="card-text">Hóa đơn đã tạo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-4">Chức năng quản lý</h4>
+    <div class="list-group">
+        <a href="#" class="list-group-item list-group-item-action">Quản lý người dùng</a>
+        <a href="#" class="list-group-item list-group-item-action">Duyệt bài đăng</a>
+        <a href="#" class="list-group-item list-group-item-action">Báo cáo thống kê</a>
+    </div>
+</div>

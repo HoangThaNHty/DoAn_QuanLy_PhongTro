@@ -1,0 +1,58 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Báo cáo thống kê";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4"><i class="fa fa-chart-line"></i> Báo cáo doanh thu tháng @DateTime.Now.Month/@DateTime.Now.Year</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow border-left-primary py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Doanh thu thực tế (Đã thanh toán)
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(ViewBag.Revenue != null ? ((decimal)ViewBag.Revenue).ToString("#,##0") : "0") VNĐ
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow border-left-success py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Người dùng mới (Trong tháng)
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @(ViewBag.NewUsers ?? 0) Thành viên
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <i class="fa fa-info-circle"></i> Chức năng xuất báo cáo ra Excel đang được phát triển.
+    </div>
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-secondary mt-3">
+        <i class="fa fa-arrow-left"></i> Quay lại Dashboard
+    </a>
+</div>

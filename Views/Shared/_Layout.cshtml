@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản Lý Phòng Trọ</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3 sticky-top">
+            <div class="container">
+                <a class="navbar-brand fw-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa fa-home"></i> QLPhongTro
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">
+                                <i class="fa fa-home text-secondary"></i> Trang chủ
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Privacy">
+                                <i class="fa fa-shield-alt text-secondary"></i> Chính sách
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="MapDirections">
+                                <i class="fa fa-map text-secondary"></i> Bản đồ
+                            </a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity != null && User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark fw-bold" href="#" id="userMenu" role="button"
+                                   data-bs-toggle="dropdown" aria-expanded="false">
+                                   <i class="fa fa-user-circle fa-lg text-primary"></i> Xin chào, @User.Identity?.Name
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenu">
+                                    @if (User.IsInRole("Landlord"))
+                                    {
+                                        <li><h6 class="dropdown-header text-uppercase text-primary"><i class="fa fa-user-tie"></i> Chủ trọ</h6></li>
+                                        <li><a class="dropdown-item" asp-controller="Rental" asp-action="ManageTenants"><i class="fa fa-users me-2"></i> QL Người thuê</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Manager" asp-action="Create"><i class="fa fa-plus-circle me-2"></i> Đăng phòng mới</a></li>
+                                        <li><a class="dropdown-item" asp-controller="Manager" asp-action="Index"><i class="fa fa-list-alt me-2"></i> Phòng của tôi</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                    }
+                                   
+                                    <li><h6 class="dropdown-header text-uppercase text-success"><i class="fa fa-user"></i> Cá nhân</h6></li>
+                                    <li><a class="dropdown-item" asp-controller="Rental" asp-action="MyRentals"><i class="fa fa-key me-2"></i> Phòng đang thuê</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Rental" asp-action="MyBills"><i class="fa fa-file-invoice-dollar me-2"></i> Hóa đơn của tôi</a></li>
+
+                                    <li><hr class="dropdown-divider" /></li>
+
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0 p-0">
+                                            @Html.AntiForgeryToken()
+                                            <button class="dropdown-item text-danger fw-bold" type="submit">
+                                                <i class="fa fa-sign-out-alt me-2"></i> Đăng xuất
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-primary fw-bold" asp-controller="Account" asp-action="Login">
+                                    <i class="fa fa-sign-in-alt"></i> Đăng nhập
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm ms-2 text-white mt-1" asp-controller="Account" asp-action="Register">
+                                    <i class="fa fa-user-plus"></i> Đăng ký
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container" style="min-height: 80vh;">
+        <main role="main" class="pb-3">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mt-2 shadow-sm" role="alert">
+                    <i class="fa fa-check-circle me-2"></i> @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show mt-2 shadow-sm" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"></i> @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted bg-light mt-5">
+        <div class="container text-center py-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="text-dark fw-bold"><i class="fa fa-home"></i> QLPhongTro</h5>
+                    <small>Hệ thống quản lý phòng trọ tiện lợi, nhanh chóng.</small>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-dark fw-bold">Liên hệ</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fa fa-envelope me-2"></i> contact@qlphongtro.com</li>
+                        <li><i class="fa fa-phone me-2"></i> 1900 1234</li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-dark fw-bold">Kết nối</h6>
+                    <a href="#" class="text-secondary me-2"><i class="fab fa-facebook fa-lg"></i></a>
+                    <a href="#" class="text-secondary me-2"><i class="fab fa-youtube fa-lg"></i></a>
+                    <a href="#" class="text-secondary"><i class="fab fa-github fa-lg"></i></a>
+                </div>
+            </div>
+            <hr>
+            <div class="mt-2">
+                &copy; 2025 - QLPhongTro - <a asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
