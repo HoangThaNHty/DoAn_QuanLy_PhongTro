@@ -1,4 +1,4 @@
-# Quản lý Phòng Trọ
+# Phần mềm : Quản lý phòng trọ
 
 Ứng dụng quản lý phòng trọ cho phép:
 
