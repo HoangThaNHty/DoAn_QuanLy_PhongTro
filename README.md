@@ -73,7 +73,7 @@ DoAn_QuanLy_PhongTro/
 ├── Validators/               # FluentValidation
 ├── Filters/                  # Exception filter, Model validation
 ├── Areas/Admin/              # Admin dashboard
-├── Migrations/               # EF Core migrations
+├── Migrations/              # EF Core migrations
 └── docker-compose.yml        # Docker deployment
 ```
 
